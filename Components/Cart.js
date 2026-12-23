@@ -5,5 +5,5 @@ app.component('cart-display', {
 
     },
     template:
-    `<div class="cart">Cart: {{cart}}</div>`
+    `<div class="cart">Carrinho: {{cart}}</div>`
 })

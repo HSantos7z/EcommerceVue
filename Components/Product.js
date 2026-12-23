@@ -1,35 +1,42 @@
 app.component('product-display', {
-    setup() {
+    setup(props, {emit}) {
         const image = ref("./assets/images/t-shirt-blue.png");
         const changeImage = (variantImage) => {
             image.value = variantImage
         }
-
+        
         // Propriedade computada - titulo e marca
-        const product_title = "T-Shirt";
-        const brand = "of Developers";
+        const product_title = "Camiseta do Brasil";
+        const brand = "Nike";
         const titleWithBrand = computed(() => {
             return product_title + " " + brand;
         });
 
         // Propriedade computada - Lógica de estoque
-        const inStock = 100;
+        const inStock = ref(15); // Quantidade em estoque
         const inStockComputed = computed(() => {
-            if (inStock >= 10)
-                return "In Stock"
-            else if (inStock < 10 && inStock > 0)
-                return "Almost of Stock"
+            if (inStock.value >= 10)
+                return "Em estoque"
+            else if (inStock.value > 0)
+                return "Ultimas unidades!"
             else
-                return "Out of Stock"
+                return "Esgotado"
         })
+
+        const addToCart = () => {
+            if(inStock.value > 0){
+                inStock.value -= 1
+                emit('add-to-cart')
+            }
+        }
         return {
             // Imagem linkada por v-bind ou ':'
             image,
-            details: ['50% Cotton', '30% Polyester', '20% Wool'],
+            details: ['85% poliéster', '10% poliamida', '5% elastano'],
             // Array para as cores
             variants: [
                 { id: 1, color: 'Blue', image: "./assets/images/t-shirt-blue.png" },
-                { id: 2, color: 'Green', image: "./assets/images/t-shirt-green.png" }
+                { id: 2, color: 'Yellow', image: "./assets/images/t-shirt-yellow.png" }
             ],
             // método para trocar a imagem
             changeImage,
@@ -37,7 +44,8 @@ app.component('product-display', {
             titleWithBrand,
             // metodo para lógica de estoque
             inStockComputed,
-            inStock
+            inStock,
+            addToCart
         }
 
     },
@@ -52,7 +60,7 @@ app.component('product-display', {
                 <div class="product-info">
                     <!-- INFO DO PRODUTO -->
                     <h1>{{ titleWithBrand }}</h1>
-                    <p>{{inStockComputed}}</p>
+                    <p>{{inStockComputed}} - {{inStock }} disponíveis</p>
                     <ul>
                         <li v-for="detail in details">
                             {{detail}}
@@ -61,8 +69,8 @@ app.component('product-display', {
                     <div v-for="variant in variants" :key="variant.id" @mouseover="changeImage(variant.image)"
                         class="color-circle" :style="{ backgroundColor: variant.color }">
                     </div>
-                    <button class="button" :class="{ disabledButton : inStock < 1 }" @click="$emit('add-to-cart')"
-                        :disabled="inStock < 1">Add to cart</button>
+                    <button class="button" :class="{ disabledButton : inStock < 1 }" @click="addToCart"
+                        :disabled="inStock < 1">Comprar</button>
                 </div>
             </div>
 
